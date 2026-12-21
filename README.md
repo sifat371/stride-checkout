@@ -1,94 +1,107 @@
-# Stride · One order per checkout
+# Stride Checkout
 
-[Try the checkout](https://sifat371.github.io/stride-checkout/) · [Run the four demo tests](https://sifat371.github.io/stride-checkout/#tests) · [GitHub Actions](https://github.com/sifat371/stride-checkout/actions/workflows/check.yml)
+[Live checkout](https://stride-checkout.onrender.com/) · [Test bench](https://stride-checkout.onrender.com/#tests) · [35-second walkthrough](https://raw.githubusercontent.com/sifat371/stride-checkout/main/evidence/walkthrough.mp4) · [CI](https://github.com/sifat371/stride-checkout/actions/workflows/check.yml)
 
-The [GitHub Pages demo](https://github.com/sifat371/stride-checkout/tree/gh-pages) runs the same checkout SQL and transaction logic in browser-local SQLite via sql.js. Web Locks serialize access across tabs. Clearing site data resets the demo. To test HTTP validation and concurrent server processes, use the Node.js app on this branch.
+What happens if you tap **Place order**, the server saves your order, and the connection drops before you see a receipt?
 
-**Md. Sifat** · React · Node.js 24 · SQLite
+I built Stride to explore that failure with a small shoe store. You can retry the checkout and get the original receipt, even if the browser sends a different request key. If you actually want a second pair, **Start a new order** gives you a fresh checkout.
 
-One checkout can create at most one order, even when concurrent requests use different keys. A deliberate new checkout can purchase the same item again.
+The demo runs React, Node.js 24 and SQLite on Render. Payment and pickup are simulated. The free instance may take about a minute to wake up. Its disk is temporary, so orders can disappear when the service spins down, restarts or redeploys.
 
-[Watch the 35-second walkthrough](https://raw.githubusercontent.com/sifat371/stride-checkout/main/evidence/walkthrough.mp4) · [Test bench results](evidence/bench-results.json) · [9 API tests passed](evidence/api.txt) · [7 browser tests passed](evidence/browser.txt)
+## Try to create a duplicate
 
-Run `node server.mjs` with Node.js 24 and open [localhost:3000](http://localhost:3000). The compiled UI is included. No dependency installation is required to run the demo.
+1. Open the [checkout](https://stride-checkout.onrender.com/), select a size and enable **Delay confirmation (3s)** and **Send 10 parallel requests** under **Demo options**.
+2. Tap **Place order** a few times. On a fresh checkout, expect one new order and nine replays. Refresh the page and compare the order ID with the original receipt.
+3. Open the [test bench](https://stride-checkout.onrender.com/#tests) and select **Run all tests**. Expand **New key on every click**. It sends 20 different request keys for the same purchase. All 20 responses should point to one order.
 
-Pickup and payment are simulated. The guarantee requires a shared SQLite database. On ephemeral hosting, a restart or redeployment can erase orders and retry history.
+Each scenario uses a separate guest and sends real HTTP requests. The saved order count comes from SQLite. Download the responses as JSON or inspect a [sample run](evidence/bench-results.json).
 
-## Review in 60 seconds
+![Results of the four checkout scenarios](evidence/bench.png)
 
-1. Enable **Delay confirmation** and **Send 10 parallel requests**. Press **Place order** several times. The client starts one batch. The receipt shows the reply count, replays and number of orders queried from SQLite.
-2. Refresh to recover the same receipt. **Start a new order** explicitly opens a different checkout, even for the same shoes.
-3. Open [Test bench](http://localhost:3000/#tests) and choose **Run all tests**. Expand **New key on every click** to compare 20 responses. Download the JSON to check the individual order IDs, response codes and database counts.
+## Why the checkout ID matters
 
-![Test bench after a run](evidence/bench.png)
+My first approach relied on an idempotency key. That works when a client retries the same request with the same key. A second click can generate a new key, though, and both requests then look like new purchases. Matching the contents of the cart would create the opposite problem. A customer might legitimately order the same shoes twice.
 
-## What the tests prove
+Stride gives each purchase a server-issued checkout ID. This column in the [orders table](storage.mjs) limits each checkout to **at most one stored order**.
 
-| Failure case | Assertion |
-| --- | --- |
-| 100 simultaneous identical requests | One 201, 99 replays, one database row |
-| 100 different keys across four Node processes sharing one SQLite file | Same receipt and one row |
-| Server exits after commit, before sending headers | A retry returns the committed order |
-| Database error between the two writes | Both changes roll back. A retry succeeds |
-| Simultaneous submissions with different sizes | One succeeds, the other returns 409 |
-| Multiple tabs, refresh and lost network responses | The same checkout and pending payload survive |
-| New purchase of an identical item | A different order ID after explicit checkout rotation |
+```sql
+checkout TEXT NOT NULL UNIQUE REFERENCES checkouts(id)
+```
 
-The test bench sends real HTTP requests using separate guest credentials per scenario. Its lost-confirmation case deliberately discards a successful reply. The automated suite also drops a browser response and terminates a server process. The order count comes from a database query. Only successful creations and replays count as accepted submissions.
+Here's what happens when you place an order.
 
-## Why two IDs?
+1. [React](src/app.jsx) blocks repeated clicks before the first asynchronous call. [The checkout client](src/checkout.js) saves the cart and request key in IndexedDB so a reload or another tab can recover the pending purchase.
+2. [The HTTP handler](server.mjs) validates the cart against the [catalog](catalog.mjs). The server sets the price.
+3. Inside a SQLite transaction, the store checks ownership and key reuse, then tries to insert the order. If the checkout already has an order, the store compares the normalized carts. A match returns the original receipt. A mismatch returns `409 Conflict`.
+4. The server sends the receipt after commit. If it crashes between those steps, the next retry finds the saved order. If the transaction fails before commit, both the order and the request record roll back together.
 
-A request key identifies a retry. A checkout identifies the purchase. A faulty frontend can generate a fresh key on the second click. A unique constraint on the **checkout** protects that case. Deduplicating by product, customer or a short time window would also block valid repeat purchases.
+Starting another order requires the ID of the completed checkout. A delayed retry still refers to the old checkout, so it cannot place an order against the new one.
 
-- **Browser** — A synchronous guard runs before the first await. Controls lock while pending. IndexedDB transactions share a private guest credential and freeze the first submitted payload and key per checkout. A failed connection leaves the draft available for a safe retry. BroadcastChannel helps other tabs refresh.
-- **Server** — A partial unique index allows only one current checkout per guest. The server only rotates a completed checkout when the client names its previous ID. A repeated rotation cannot skip ahead. The server validates product, location, size and quantity and calculates the price.
-- **Database** — A short BEGIN IMMEDIATE transaction checks ownership and key reuse, attempts INSERT ... ON CONFLICT(checkout) DO NOTHING, compares the normalized cart, and records the submission. The HTTP response follows COMMIT. SQLite WAL and FULL synchronous mode are enabled. No network call occurs inside the transaction.
-- **Recovery** — A retry after a crash either creates the missing order or returns the committed one. Even after starting another purchase, a delayed request containing the old ID can only retrieve the old receipt or conflict.
+## Run locally
 
-See [storage.mjs](storage.mjs) for the invariant, [server.mjs](server.mjs) for request validation, [src/checkout.js](src/checkout.js) for draft persistence and [tests/worker.mjs](tests/worker.mjs) for the crash simulation.
+With Node.js 24 installed, run this from the repository root. The compiled frontend is checked in, so you can skip dependency installation for this step.
 
-## HTTP contract
+```sh
+node server.mjs
+```
 
-All endpoints require Authorization: Bearer followed by a private UUID v4 guest token. Use a new random token per guest. The database stores its digest. The order ID is safe to display and gives no access by itself.
+Open [localhost:3000](http://localhost:3000). By default, the app stores orders in `stride.sqlite` in the working directory. Set `PORT` or `DB_FILE` to change either default.
 
-| Method and path | Additional headers | Result |
-|---|---|---|
-| POST /api/checkout | None to resume, Checkout-Id to rotate a completed checkout | Current server-issued ID and any saved receipt |
-| POST /api/orders | Checkout-Id, Idempotency-Key, Content-Type: application/json | 201 created or 200 original receipt |
-| GET /api/orders | Checkout-Id | Saved order and counts for that checkout only |
+To run the [Docker image](Dockerfile) with a local volume that survives container removal:
 
-Example payload:
+```sh
+docker build -t stride .
+docker run --rm -p 127.0.0.1:3000:3000 -v stride-data:/data stride
+```
 
-    {"sku":"FLOW-01-BL","size":42,"quantity":1,"store":"Dhanmondi, Dhaka"}
+## Verify the behavior
 
-A changed cart on a completed checkout or an old key used for a new purchase returns 409. Invalid fields return 422. An unknown or foreign checkout returns 404. A timeout or 503 is ambiguous. Retry with the same checkout ID, payload and request key.
+Run the [API tests](tests/api.test.mjs) with `npm test`. They use temporary databases and require only Node.js 24.
 
-## Reproduce the tests
+The concurrency test starts four Node processes against one SQLite file and sends 100 requests with different keys. It checks for one creation, 99 replays, identical receipts and one database row. Another test [terminates the server](tests/worker.mjs) after commit, before it can send a response. The live test bench simulates that failure by discarding the first receipt.
 
-Node 24 alone runs the API tests in temporary databases:
+To rebuild the UI and run the [Playwright tests](tests/checkout.spec.mjs):
 
-    npm test
+```sh
+npm ci
+npm run build
+npx playwright install chromium
+npm run e2e
+```
 
-For a fresh UI build and browser tests:
+The browser tests use a separate server on port 3917 with an in-memory database. They cover repeated taps, two tabs, lost responses, reloads and intentional repeat purchases. Set `CHROMIUM_PATH` to use an existing Chromium executable. Restart the local server after rebuilding the UI.
 
-    npm ci
-    npm run build
-    npx playwright install chromium
-    npm run e2e
+[GitHub Actions](.github/workflows/check.yml) also checks that the committed frontend matches a fresh build. Saved test output is available for the [API](evidence/api.txt) and [browser](evidence/browser.txt) suites.
 
-Set CHROMIUM_PATH to use an existing Chromium executable instead of downloading one. The browser suite starts a separate in-memory test server on port 3917. The GitHub Actions workflow also checks that the committed UI matches the build. Restart the app after rebuilding.
+## HTTP API
 
-### Optional Docker launch
+Use `Authorization: Bearer <guest-token>` on every request. Generate a random UUID v4 for each guest and keep it private. The server stores a digest of the token.
 
-    docker build -t stride .
-    docker run --rm -p 127.0.0.1:3000:3000 -v stride-data:/data stride
+| Request | Additional headers | Response |
+| --- | --- | --- |
+| `POST /api/checkout` | Omit `Checkout-Id` to resume. Send the completed checkout ID to start another purchase. | Current checkout ID and any saved receipt |
+| `POST /api/orders` | `Checkout-Id`, `Idempotency-Key` (UUID v4), `Content-Type: application/json` | `201` for a new order or `200` for a replay |
+| `GET /api/orders` | `Checkout-Id` | Receipt and database counts for that checkout |
 
-The Node launch uses stride.sqlite in the working directory. Override DB_FILE or PORT if needed. Use a persistent local disk for SQLite. The container runs as the node user.
+Example body for `POST /api/orders`:
 
-## Boundaries
+```json
+{
+  "sku": "FLOW-01-BL",
+  "size": 42,
+  "quantity": 1,
+  "store": "Dhanmondi, Dhaka"
+}
+```
 
-This is a small pickup-order demo. Payments and fulfillment are simulated. A guest is identified by its browser credential. Clearing site storage or using an unrelated profile creates a different guest. Losing the database loses the guarantee. No system can guarantee delivery of a request that never arrives. This implementation guarantees at most one stored order per checkout in one shared database.
+After a timeout or `503`, retry with the same checkout ID, request key and body. A `409` on submission means the cart conflicts with an existing order or the key belongs to another checkout. Invalid cart fields return `422`. Unknown checkouts and checkouts owned by another guest both return `404`.
 
-A production store would need account-bound sessions, HTTPS, request limits, guest data retention rules and an idempotent payment or fulfillment workflow. Multiple independent database copies cannot enforce the same unique constraint.
+## Where the guarantee ends
 
-The shoe image was generated for this project. Manrope, Lucide and React licenses are included in public/. AI assisted with design, code, tests and documentation.
+All writers need to share one SQLite database. Independent copies cannot enforce a unique checkout ID across databases. Clearing browser storage creates a new guest, which loses access to the previous guest's receipts.
+
+For a real store, I would use durable storage, tie purchases to authenticated sessions, limit request rates and define how long to retain guest data. Charging a card or dispatching a shipment would need its own retry protection. A unique order row alone cannot prevent a second charge.
+
+---
+
+Built by Md. Sifat. I used AI to help with design, implementation, tests and documentation. The shoe image was generated for this project. Licenses for Manrope, Lucide and React are in [public/](public/).
