@@ -1,5 +1,9 @@
 # Stride · One order per checkout
 
+[Try the checkout](https://sifat371.github.io/stride-checkout/) · [Run the four demo tests](https://sifat371.github.io/stride-checkout/#tests) · [GitHub Actions](https://github.com/sifat371/stride-checkout/actions/workflows/check.yml)
+
+The [GitHub Pages demo](https://github.com/sifat371/stride-checkout/tree/gh-pages) runs the same checkout SQL and transaction logic in browser-local SQLite via sql.js. Web Locks serialize access across tabs. Clearing site data resets the demo. To test HTTP validation and concurrent server processes, use the Node.js app on this branch.
+
 **Md. Sifat** · React · Node.js 24 · SQLite
 
 One checkout can create at most one order, even when concurrent requests use different keys. A deliberate new checkout can purchase the same item again.
