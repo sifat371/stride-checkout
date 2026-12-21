@@ -1,0 +1,20 @@
+
+> stride@1.0.0 e2e
+> playwright test
+
+[WebServer] (node:5074) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 7 tests using 1 worker
+
+(node:5082) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/checkout.spec.mjs:2:1 › same-tick repeated click, delayed confirmation and reload (8.8s)
+  ✓  2 tests/checkout.spec.mjs:24:1 › response dropped after commit, safe retry, then deliberate new order (2.9s)
+  ✓  3 tests/checkout.spec.mjs:46:1 › mobile burst receives 1 create and 9 replays (2.1s)
+  ✓  4 tests/checkout.spec.mjs:58:1 › two tabs share a checkout and display the same receipt (4.0s)
+  ✓  5 tests/checkout.spec.mjs:76:1 › reload after a failed send keeps the pending request and original quantity (6.2s)
+  ✓  6 tests/checkout.spec.mjs:95:1 › test bench shows actual evidence, keeps checkout independent, exports JSON (10.5s)
+  ✓  7 tests/checkout.spec.mjs:115:1 › fast response does not place the next order button under a repeated tap (6.9s)
+
+  7 passed (49.2s)

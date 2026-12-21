@@ -1,0 +1,28 @@
+{
+  "name": "stride",
+  "version": "1.0.0",
+  "description": "Duplicate-safe shoe checkout",
+  "scripts": {
+    "test": "node --test tests/api.test.mjs",
+    "start": "node server.mjs",
+    "build": "esbuild src/app.jsx --bundle --minify --external:/font.woff2 --outfile=public/app.js",
+    "e2e": "playwright test"
+  },
+  "keywords": [],
+  "author": "Md. Sifat",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@fontsource-variable/manrope": "^5.3.2",
+    "lucide-react": "^1.94.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "esbuild": "^0.28.2"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

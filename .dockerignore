@@ -1,0 +1,6 @@
+*
+!server.mjs
+!storage.mjs
+!catalog.mjs
+!public/
+!public/**

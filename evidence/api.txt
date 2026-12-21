@@ -1,0 +1,22 @@
+
+> stride@1.0.0 test
+> node --test tests/api.test.mjs
+
+✔ 100 simultaneous POSTs create one row and return one receipt (2305.861455ms)
+✔ lost response, restart, lookup and reordered JSON replay (179.286476ms)
+✔ different carts racing for one key cannot overwrite each other (108.124194ms)
+✔ invalid data and client prices are rejected before writing (156.959851ms)
+✔ new order rotation is conditional, repeatable and keeps old retries safe (134.933014ms)
+✔ guest isolation and unknown checkout rejection (55.358311ms)
+✔ 100 unique keys across four independent server processes save exactly one row (2523.30602ms)
+✔ server exits after commit before HTTP response, retry recovers original receipt (281.533344ms)
+injected test failure
+✔ failure between order and request recording rolls back both writes (38.084288ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6888.059613

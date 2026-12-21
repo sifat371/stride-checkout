@@ -1,0 +1,224 @@
+[
+  {
+    "case": "Repeated request",
+    "checkout": "a9d074f0-e197-423d-b1e9-cb728f80a1d3",
+    "pass": true,
+    "proof": {
+      "orders": 1,
+      "distinctKeys": 1,
+      "submissions": 10,
+      "order": {
+        "id": "1c82cd59-9dd6-4792-9cc7-b773d3c30f5d",
+        "sku": "FLOW-01-BL",
+        "size": 42,
+        "quantity": 1,
+        "store": "Dhanmondi, Dhaka",
+        "total": 3490,
+        "currency": "BDT",
+        "createdAt": "2026-12-21T11:38:45.316Z"
+      }
+    },
+    "replies": [
+      {
+        "status": 201,
+        "orderId": "1c82cd59-9dd6-4792-9cc7-b773d3c30f5d"
+      },
+      {
+        "status": 200,
+        "orderId": "1c82cd59-9dd6-4792-9cc7-b773d3c30f5d"
+      },
+      {
+        "status": 200,
+        "orderId": "1c82cd59-9dd6-4792-9cc7-b773d3c30f5d"
+      },
+      {
+        "status": 200,
+        "orderId": "1c82cd59-9dd6-4792-9cc7-b773d3c30f5d"
+      },
+      {
+        "status": 200,
+        "orderId": "1c82cd59-9dd6-4792-9cc7-b773d3c30f5d"
+      },
+      {
+        "status": 200,
+        "orderId": "1c82cd59-9dd6-4792-9cc7-b773d3c30f5d"
+      },
+      {
+        "status": 200,
+        "orderId": "1c82cd59-9dd6-4792-9cc7-b773d3c30f5d"
+      },
+      {
+        "status": 200,
+        "orderId": "1c82cd59-9dd6-4792-9cc7-b773d3c30f5d"
+      },
+      {
+        "status": 200,
+        "orderId": "1c82cd59-9dd6-4792-9cc7-b773d3c30f5d"
+      },
+      {
+        "status": 200,
+        "orderId": "1c82cd59-9dd6-4792-9cc7-b773d3c30f5d"
+      }
+    ]
+  },
+  {
+    "case": "New key on every click",
+    "checkout": "568737e4-0ff4-44fa-a76e-2092dba2472d",
+    "pass": true,
+    "proof": {
+      "orders": 1,
+      "distinctKeys": 20,
+      "submissions": 20,
+      "order": {
+        "id": "15afb2ae-5047-498e-a7c5-313bd6ea7470",
+        "sku": "FLOW-01-BL",
+        "size": 42,
+        "quantity": 1,
+        "store": "Dhanmondi, Dhaka",
+        "total": 3490,
+        "currency": "BDT",
+        "createdAt": "2026-12-21T11:38:45.624Z"
+      }
+    },
+    "replies": [
+      {
+        "status": 201,
+        "orderId": "15afb2ae-5047-498e-a7c5-313bd6ea7470"
+      },
+      {
+        "status": 200,
+        "orderId": "15afb2ae-5047-498e-a7c5-313bd6ea7470"
+      },
+      {
+        "status": 200,
+        "orderId": "15afb2ae-5047-498e-a7c5-313bd6ea7470"
+      },
+      {
+        "status": 200,
+        "orderId": "15afb2ae-5047-498e-a7c5-313bd6ea7470"
+      },
+      {
+        "status": 200,
+        "orderId": "15afb2ae-5047-498e-a7c5-313bd6ea7470"
+      },
+      {
+        "status": 200,
+        "orderId": "15afb2ae-5047-498e-a7c5-313bd6ea7470"
+      },
+      {
+        "status": 200,
+        "orderId": "15afb2ae-5047-498e-a7c5-313bd6ea7470"
+      },
+      {
+        "status": 200,
+        "orderId": "15afb2ae-5047-498e-a7c5-313bd6ea7470"
+      },
+      {
+        "status": 200,
+        "orderId": "15afb2ae-5047-498e-a7c5-313bd6ea7470"
+      },
+      {
+        "status": 200,
+        "orderId": "15afb2ae-5047-498e-a7c5-313bd6ea7470"
+      },
+      {
+        "status": 200,
+        "orderId": "15afb2ae-5047-498e-a7c5-313bd6ea7470"
+      },
+      {
+        "status": 200,
+        "orderId": "15afb2ae-5047-498e-a7c5-313bd6ea7470"
+      },
+      {
+        "status": 200,
+        "orderId": "15afb2ae-5047-498e-a7c5-313bd6ea7470"
+      },
+      {
+        "status": 200,
+        "orderId": "15afb2ae-5047-498e-a7c5-313bd6ea7470"
+      },
+      {
+        "status": 200,
+        "orderId": "15afb2ae-5047-498e-a7c5-313bd6ea7470"
+      },
+      {
+        "status": 200,
+        "orderId": "15afb2ae-5047-498e-a7c5-313bd6ea7470"
+      },
+      {
+        "status": 200,
+        "orderId": "15afb2ae-5047-498e-a7c5-313bd6ea7470"
+      },
+      {
+        "status": 200,
+        "orderId": "15afb2ae-5047-498e-a7c5-313bd6ea7470"
+      },
+      {
+        "status": 200,
+        "orderId": "15afb2ae-5047-498e-a7c5-313bd6ea7470"
+      },
+      {
+        "status": 200,
+        "orderId": "15afb2ae-5047-498e-a7c5-313bd6ea7470"
+      }
+    ]
+  },
+  {
+    "case": "Lost confirmation",
+    "checkout": "445a46fe-3408-4b21-850f-8de31e082d45",
+    "pass": true,
+    "proof": {
+      "orders": 1,
+      "distinctKeys": 1,
+      "submissions": 2,
+      "order": {
+        "id": "20458df3-36e7-4523-9c84-ba61eab6eb16",
+        "sku": "FLOW-01-BL",
+        "size": 42,
+        "quantity": 1,
+        "store": "Dhanmondi, Dhaka",
+        "total": 3490,
+        "currency": "BDT",
+        "createdAt": "2026-12-21T11:38:46.276Z"
+      }
+    },
+    "replies": [
+      {
+        "status": "Discarded"
+      },
+      {
+        "status": 200,
+        "orderId": "20458df3-36e7-4523-9c84-ba61eab6eb16"
+      }
+    ]
+  },
+  {
+    "case": "Changed order",
+    "checkout": "c675bd51-6d6f-4823-b25b-0cdacd61ace6",
+    "pass": true,
+    "proof": {
+      "orders": 1,
+      "distinctKeys": 1,
+      "submissions": 1,
+      "order": {
+        "id": "fcca111a-42f5-441b-823e-4d3c0157b1c2",
+        "sku": "FLOW-01-BL",
+        "size": 42,
+        "quantity": 1,
+        "store": "Dhanmondi, Dhaka",
+        "total": 3490,
+        "currency": "BDT",
+        "createdAt": "2026-12-21T11:38:46.617Z"
+      }
+    },
+    "replies": [
+      {
+        "status": 201,
+        "orderId": "fcca111a-42f5-441b-823e-4d3c0157b1c2"
+      },
+      {
+        "status": 409
+      }
+    ]
+  }
+]
